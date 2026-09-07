@@ -51,8 +51,8 @@
         {
             <button class="btn btn-print-suggestion btn-sm" @onclick="HandlePrint"
                     disabled="@(PrintItems.Count == 0)"
-                    title="@(PrintItems.Count == 0 ? "No hay productos con compra sugerida" : $"{PrintItems.Count} SKUs con compra sugerida")">
-                Imprimir sugerencia de compra
+                    title="@(PrintItems.Count == 0 ? "No hay filas para imprimir" : $"Imprimir {PrintItems.Count} SKUs del filtro actual")">
+                Imprimir reporte
             </button>
         }
     </div>

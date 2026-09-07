@@ -11,7 +11,7 @@ public sealed partial class PurchaseReportPage : IDisposable
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private IReadOnlyList<PurchaseReportLineModel> PrintItems =>
-        Vm.FilteredItems.Where(x => x.SuggestedQuantity > 0 || x.SuggestedPackages > 0).ToList().AsReadOnly();
+        Vm.FilteredItems.AsReadOnly();
 
     private string TenantDisplayName =>
         Vm.Tenants.FirstOrDefault(t => t.Id == Vm.SelectedTenantId)?.Name ?? Vm.SelectedTenantId;
