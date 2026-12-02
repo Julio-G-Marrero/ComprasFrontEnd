@@ -160,7 +160,7 @@
 @if (_showPrintEditor)
 {
     <PurchaseReportPrintEditor Items="_editorItems"
-                               GlobalNote="_globalNote"
+                               GlobalNote="@_globalNote"
                                GlobalNoteChanged="v => _globalNote = v"
                                AllItems="Vm.Items"
                                OnCancel="HandleEditorCancel"

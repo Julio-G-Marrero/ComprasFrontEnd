@@ -9,9 +9,11 @@
 
         <div class="print-editor-body">
 
-            @* ── Botón agregar ── *@
-            <div class="mb-3">
-                <button class="btn btn-outline-primary btn-sm" @onclick="OpenAddModal">
+            @* ── Buscador de la tabla + botón agregar ── *@
+            <div class="d-flex gap-2 mb-3">
+                <input class="form-control form-control-sm" placeholder="Buscar en el reporte por SKU, descripción o familia..."
+                       @bind="_tableSearch" @bind:event="oninput" />
+                <button class="btn btn-outline-primary btn-sm text-nowrap" @onclick="OpenAddModal">
                     + Agregar producto
                 </button>
             </div>
@@ -38,17 +40,22 @@
                                 </td>
                             </tr>
                         }
-                        @foreach (var item in Items)
+                        else if (!VisibleItems.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3" style="font-size:13px;">
+                                    Ningún producto del reporte coincide con la búsqueda.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in VisibleItems.ToList())
                         {
                             var row = item;
                             <tr>
                                 <td class="font-monospace" style="font-size:10px;vertical-align:middle;">@row.Sku</td>
                                 <td style="font-size:12px;vertical-align:middle;">@row.Description</td>
                                 <td style="font-size:12px;vertical-align:middle;">@row.Family</td>
-                                <td style="vertical-align:middle;">
-                                    <input type="number" class="form-control form-control-sm text-end"
-                                           @bind="row.Packages" min="0" style="font-size:12px;" />
-                                </td>
+                                <td class="text-end" style="font-size:12px;vertical-align:middle;">@row.Packages.ToString("N0")</td>
                                 <td style="vertical-align:middle;">
                                     <input type="number" class="form-control form-control-sm text-end fw-bold"
                                            @bind="row.Quantity" min="0" style="font-size:12px;" />
@@ -70,8 +77,7 @@
                 <textarea class="form-control form-control-sm" rows="3"
                           placeholder="Escribe una nota que aparecerá al final del reporte impreso..."
                           value="@GlobalNote"
-                          @onchange="e => GlobalNoteChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
-                </textarea>
+                          @onchange="e => GlobalNoteChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"></textarea>
             </div>
         </div>
 
@@ -93,6 +99,8 @@
 @* ── Modal de búsqueda ── *@
 @if (_showAddModal)
 {
+    var included = IncludedSkus;
+    var results  = CatalogResults;
     <div class="print-editor-overlay" style="z-index:1100;" @onclick="CloseAddModal">
         <div class="print-editor-modal" style="width:min(640px,96vw);max-height:80vh;"
              @onclick:stopPropagation="true">
@@ -103,10 +111,8 @@
             </div>
 
             <div class="p-3" style="border-bottom:1px solid #dee2e6;">
-                <input class="form-control" placeholder="Buscar por SKU o descripción..."
-                       value="@_search"
-                       @oninput="e => _search = e.Value?.ToString() ?? string.Empty"
-                       autofocus />
+                <input class="form-control" placeholder="Buscar en todo el catálogo por SKU, descripción o familia..."
+                       @bind="_search" @bind:event="oninput" />
             </div>
 
             <div style="overflow-y:auto;flex:1;max-height:400px;">
@@ -116,27 +122,35 @@
                             <th style="font-size:11px;">SKU</th>
                             <th style="font-size:11px;">Descripción</th>
                             <th style="font-size:11px;">Familia</th>
-                            <th style="width:80px;"></th>
+                            <th style="width:100px;"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var r in SearchResults)
+                        @foreach (var r in results)
                         {
                             var hit = r;
+                            var already = included.Contains(hit.Sku);
                             <tr>
                                 <td class="font-monospace" style="font-size:10px;vertical-align:middle;">@hit.Sku</td>
                                 <td style="font-size:12px;vertical-align:middle;">@hit.Description</td>
                                 <td style="font-size:12px;vertical-align:middle;">@hit.Family</td>
-                                <td style="vertical-align:middle;">
-                                    <button class="btn btn-sm btn-outline-primary py-0 px-2"
-                                            style="font-size:11px;"
-                                            @onclick="() => AddItem(hit)">
-                                        + Agregar
-                                    </button>
+                                <td class="text-nowrap text-end" style="vertical-align:middle;width:100px;">
+                                    @if (already)
+                                    {
+                                        <span class="text-success small fw-semibold">✓ Agregado</span>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary py-0 px-2"
+                                                style="font-size:11px;"
+                                                @onclick="() => AddItem(hit)">
+                                            + Agregar
+                                        </button>
+                                    }
                                 </td>
                             </tr>
                         }
-                        @if (!SearchResults.Any())
+                        @if (results.Count == 0)
                         {
                             <tr>
                                 <td colspan="4" class="text-center text-muted py-3" style="font-size:13px;">

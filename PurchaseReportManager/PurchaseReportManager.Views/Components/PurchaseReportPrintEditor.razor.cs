@@ -5,6 +5,8 @@ namespace PurchaseReportManager.Views.Components;
 
 public partial class PurchaseReportPrintEditor
 {
+    private const int MaxCatalogResults = 50;
+
     [Parameter] public List<PrintEditorItem>                  Items             { get; set; } = [];
     [Parameter] public string                                 GlobalNote        { get; set; } = string.Empty;
     [Parameter] public EventCallback<string>                  GlobalNoteChanged { get; set; }
@@ -13,16 +15,26 @@ public partial class PurchaseReportPrintEditor
     [Parameter] public EventCallback                          OnPrint           { get; set; }
 
     private bool   _showAddModal;
-    private string _search = string.Empty;
+    private string _search      = string.Empty;
+    private string _tableSearch = string.Empty;
 
-    private IEnumerable<PurchaseReportLineModel> SearchResults =>
-        string.IsNullOrWhiteSpace(_search)
-            ? AllItems.Where(x => !Items.Any(e => e.Sku == x.Sku)).Take(30)
-            : AllItems
-                .Where(x => !Items.Any(e => e.Sku == x.Sku) &&
-                            (x.Sku.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
-                             x.Description.Contains(_search, StringComparison.OrdinalIgnoreCase)))
-                .Take(30);
+    private IEnumerable<PrintEditorItem> VisibleItems =>
+        string.IsNullOrWhiteSpace(_tableSearch)
+            ? Items
+            : Items.Where(x => Matches(x.Sku, x.Description, x.Family, _tableSearch));
+
+    private HashSet<string> IncludedSkus => Items.Select(x => x.Sku).ToHashSet();
+
+    private List<PurchaseReportLineModel> CatalogResults =>
+        AllItems
+            .Where(x => string.IsNullOrWhiteSpace(_search) || Matches(x.Sku, x.Description, x.Family, _search))
+            .Take(MaxCatalogResults)
+            .ToList();
+
+    private static bool Matches(string sku, string description, string family, string term) =>
+        sku.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+        description.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+        family.Contains(term, StringComparison.OrdinalIgnoreCase);
 
     private void OpenAddModal()
     {
