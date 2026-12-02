@@ -1,0 +1,107 @@
+<div class="print-editor-overlay">
+    <div class="print-editor-modal">
+
+        <div class="print-editor-header">
+            <h6 class="mb-0 fw-bold">Editar reporte antes de imprimir</h6>
+            <button class="btn-close" @onclick="OnCancel"></button>
+        </div>
+
+        <div class="print-editor-body">
+
+            @* ── Buscador para agregar del catálogo ── *@
+            <div class="mb-3 position-relative">
+                <input class="form-control form-control-sm"
+                       placeholder="Buscar producto del catálogo para agregar (SKU o descripción)..."
+                       value="@_search"
+                       @oninput="e => _search = e.Value?.ToString() ?? string.Empty" />
+                @if (SearchResults.Any())
+                {
+                    <ul class="list-group position-absolute w-100 shadow-sm" style="z-index:200;max-height:220px;overflow-y:auto;top:100%;">
+                        @foreach (var r in SearchResults)
+                        {
+                            var hit = r;
+                            <li class="list-group-item list-group-item-action py-1 px-2"
+                                style="cursor:pointer;font-size:12px;"
+                                @onclick="() => AddItem(hit)">
+                                <span class="font-monospace text-muted me-1" style="font-size:11px;">@hit.Sku</span>
+                                <strong>@hit.Description</strong>
+                                <span class="text-muted ms-1">(@hit.Family)</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            @* ── Tabla editable de productos ── *@
+            <div style="max-height:380px;overflow-y:auto;border:1px solid #dee2e6;border-radius:4px;">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-dark" style="position:sticky;top:0;z-index:1;">
+                        <tr>
+                            <th style="font-size:11px;width:120px;">SKU</th>
+                            <th style="font-size:11px;">Descripción</th>
+                            <th style="font-size:11px;width:110px;">Familia</th>
+                            <th style="font-size:11px;width:80px;text-align:right;">Paq.</th>
+                            <th style="font-size:11px;width:80px;text-align:right;">Cant.</th>
+                            <th style="width:36px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Items.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3" style="font-size:13px;">
+                                    Sin productos. Busca en el catálogo para agregar.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Items)
+                        {
+                            var row = item;
+                            <tr>
+                                <td class="font-monospace" style="font-size:10px;vertical-align:middle;">@row.Sku</td>
+                                <td style="font-size:12px;vertical-align:middle;">@row.Description</td>
+                                <td style="font-size:12px;vertical-align:middle;">@row.Family</td>
+                                <td style="vertical-align:middle;">
+                                    <input type="number" class="form-control form-control-sm text-end"
+                                           @bind="row.Packages" min="0" style="font-size:12px;" />
+                                </td>
+                                <td style="vertical-align:middle;">
+                                    <input type="number" class="form-control form-control-sm text-end fw-bold"
+                                           @bind="row.Quantity" min="0" style="font-size:12px;" />
+                                </td>
+                                <td style="vertical-align:middle;text-align:center;">
+                                    <button class="btn btn-sm btn-outline-danger py-0 px-1"
+                                            style="line-height:1.4;font-size:14px;"
+                                            @onclick="() => RemoveItem(row)">×</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* ── Nota global ── *@
+            <div class="mt-3">
+                <label class="form-label small fw-semibold mb-1">Nota global del reporte</label>
+                <textarea class="form-control form-control-sm" rows="3"
+                          placeholder="Escribe una nota que aparecerá al final del reporte impreso..."
+                          value="@GlobalNote"
+                          @onchange="e => GlobalNoteChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+                </textarea>
+            </div>
+        </div>
+
+        <div class="print-editor-footer">
+            <span class="text-muted small">
+                @Items.Count producto(s) &nbsp;·&nbsp; @Items.Sum(x => x.Quantity).ToString("N0") unidades
+            </span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm" @onclick="OnCancel">Cancelar</button>
+                <button class="btn btn-success btn-sm" @onclick="OnPrint" disabled="@(Items.Count == 0)">
+                    🖨 Imprimir
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>

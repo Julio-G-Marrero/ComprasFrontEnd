@@ -17,7 +17,7 @@
             <td style="padding:2px 10px;white-space:nowrap;"><strong>SubFamilia:</strong> @(string.IsNullOrEmpty(SubFamily) ? "Todas" : SubFamily)</td>
             <td style="padding:2px 0;text-align:right;white-space:nowrap;">
                 <strong>SKUs:</strong> @Items.Count &nbsp;&nbsp;
-                <strong>Cant. total:</strong> @Items.Sum(x => x.SuggestedQuantity).ToString("N0")
+                <strong>Cant. total:</strong> @Items.Sum(x => x.Quantity).ToString("N0")
             </td>
         </tr>
     </table>
@@ -43,19 +43,26 @@
                     <td style="padding:4px 6px;">@LegacyTextNormalizer.Normalize(item.Description)</td>
                     <td style="padding:4px 6px;white-space:nowrap;">@LegacyTextNormalizer.Normalize(item.Family)</td>
                     <td style="padding:4px 6px;white-space:nowrap;">@LegacyTextNormalizer.Normalize(item.SubFamily)</td>
-                    <td style="padding:4px 6px;text-align:right;">@item.SuggestedPackages.ToString("N0")</td>
-                    <td style="padding:4px 6px;text-align:right;font-weight:bold;">@item.SuggestedQuantity.ToString("N0")</td>
+                    <td style="padding:4px 6px;text-align:right;">@item.Packages.ToString("N0")</td>
+                    <td style="padding:4px 6px;text-align:right;font-weight:bold;">@item.Quantity.ToString("N0")</td>
                 </tr>
             }
         </tbody>
         <tfoot>
             <tr style="border-top:1.5px solid #000;">
                 <td colspan="4" style="padding:5px 6px;font-weight:bold;">Total</td>
-                <td style="padding:5px 6px;text-align:right;font-weight:bold;">@Items.Sum(x => x.SuggestedPackages).ToString("N0")</td>
-                <td style="padding:5px 6px;text-align:right;font-weight:bold;">@Items.Sum(x => x.SuggestedQuantity).ToString("N0")</td>
+                <td style="padding:5px 6px;text-align:right;font-weight:bold;">@Items.Sum(x => x.Packages).ToString("N0")</td>
+                <td style="padding:5px 6px;text-align:right;font-weight:bold;">@Items.Sum(x => x.Quantity).ToString("N0")</td>
             </tr>
         </tfoot>
     </table>
+
+    @if (!string.IsNullOrWhiteSpace(Note))
+    {
+        <div style="margin-top:12px;padding:8px 10px;border:1px solid #ccc;border-radius:4px;background:#fafafa;font-size:10px;">
+            <strong>Nota:</strong> @Note
+        </div>
+    }
 
     <p style="font-size:8px;color:#aaa;margin-top:14px;padding-top:6px;border-top:1px solid #ddd;text-align:right;">
         Reporte de Compras &mdash; @_fecha

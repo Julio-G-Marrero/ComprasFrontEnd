@@ -10,8 +10,11 @@ public sealed partial class PurchaseReportPage : IDisposable
     [Inject] private IPurchaseReportViewModel Vm { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
-    private IReadOnlyList<PurchaseReportLineModel> PrintItems =>
-        Vm.FilteredItems.AsReadOnly();
+    private bool _showPrintEditor;
+    private List<PrintEditorItem> _editorItems = [];
+    private string _globalNote = string.Empty;
+
+    private IReadOnlyList<PurchaseReportLineModel> PrintItems => Vm.FilteredItems;
 
     private string TenantDisplayName =>
         Vm.Tenants.FirstOrDefault(t => t.Id == Vm.SelectedTenantId)?.Name ?? Vm.SelectedTenantId;
@@ -43,9 +46,24 @@ public sealed partial class PurchaseReportPage : IDisposable
         StateHasChanged();
     }
 
-    private async Task HandlePrint()
+    private void HandlePrint()
     {
         if (PrintItems.Count == 0) return;
+        _editorItems = PrintItems.Select(PrintEditorItem.From).ToList();
+        _globalNote  = string.Empty;
+        _showPrintEditor = true;
+    }
+
+    private void HandleEditorCancel()
+    {
+        _showPrintEditor = false;
+    }
+
+    private async Task HandleEditorPrint()
+    {
+        _showPrintEditor = false;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(80);
         await JS.InvokeVoidAsync("print");
     }
 
