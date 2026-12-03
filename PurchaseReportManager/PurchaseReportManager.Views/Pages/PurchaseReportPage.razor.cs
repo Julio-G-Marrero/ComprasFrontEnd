@@ -12,6 +12,7 @@ public sealed partial class PurchaseReportPage : IDisposable
 
     private bool _showPrintEditor;
     private List<PrintEditorItem> _editorItems = [];
+    private List<PrintEditorItem> _originalItems = [];
     private string _globalNote = string.Empty;
 
     private IReadOnlyList<PurchaseReportLineModel> PrintItems => Vm.FilteredItems;
@@ -49,8 +50,9 @@ public sealed partial class PurchaseReportPage : IDisposable
     private void HandlePrint()
     {
         if (PrintItems.Count == 0) return;
-        _editorItems = PrintItems.Select(PrintEditorItem.From).ToList();
-        _globalNote  = string.Empty;
+        _originalItems = PrintItems.Select(PrintEditorItem.From).ToList();
+        _editorItems   = PrintItems.Select(PrintEditorItem.From).ToList();
+        _globalNote    = string.Empty;
         _showPrintEditor = true;
     }
 
